@@ -34,8 +34,6 @@ export const AnimatedEyes: React.FC<AnimatedEyesProps> = ({
   const uid = useId().replace(/:/g, '');
   const leftClipId = `eye-clip-l-${uid}`;
   const rightClipId = `eye-clip-r-${uid}`;
-  const glowFilterId = `eye-glow-${uid}`;
-  const innerShadowId = `eye-shadow-${uid}`;
 
   // Refs for 60fps zero-re-render DOM updates
   const leftEyeGroupRef = useRef<SVGGElement>(null);
@@ -232,27 +230,25 @@ export const AnimatedEyes: React.FC<AnimatedEyesProps> = ({
         <g
           ref={eyeGroupRef}
           transform={`translate(${cx}, 0)`}
-          filter={eye.glowEffect > 0 ? `url(#${glowFilterId})` : undefined}
         >
           {/* Sclera / Eye base */}
           <path d={path} fill={eye.eyeColor} />
 
           {/* Clipped interior (iris, pupil, shadows, highlights, eyelids) */}
           <g clipPath={`url(#${clipId})`}>
-            {/* Subtle inner depth shadow */}
+            {/* Subtle inner depth ring (GPU-friendly, no per-frame blur filter) */}
             {eye.shadowIntensity > 0 && (
               <path
                 d={path}
                 fill="none"
                 stroke="#000000"
-                strokeOpacity={eye.shadowIntensity * 0.55}
-                strokeWidth={Math.max(8, minDim * 0.14)}
-                filter={`url(#${innerShadowId})`}
+                strokeOpacity={eye.shadowIntensity * 0.22}
+                strokeWidth={Math.max(6, minDim * 0.1)}
               />
             )}
 
             {/* Moving Iris + Pupil + Catchlights */}
-            <g ref={irisGroupRef}>
+            <g ref={irisGroupRef} style={{ willChange: 'transform' }}>
               {/* Outer Iris */}
               <circle
                 cx={0}
@@ -360,6 +356,11 @@ export const AnimatedEyes: React.FC<AnimatedEyesProps> = ({
         className="w-full h-full max-w-full max-h-full overflow-visible"
         style={{
           transform: scale !== 1 ? `scale(${scale})` : undefined,
+          filter:
+            eye.glowEffect > 0
+              ? `drop-shadow(0 0 ${(eye.glowEffect * 0.6).toFixed(1)}px ${eye.eyeOutline}88)`
+              : undefined,
+          willChange: 'transform',
         }}
         role="img"
         aria-label="EyeMotion animated eyes"
@@ -371,28 +372,6 @@ export const AnimatedEyes: React.FC<AnimatedEyesProps> = ({
           <clipPath id={rightClipId}>
             <path d={rightPath} />
           </clipPath>
-
-          {eye.glowEffect > 0 && (
-            <filter
-              id={glowFilterId}
-              x="-40%"
-              y="-40%"
-              width="180%"
-              height="180%"
-            >
-              <feDropShadow
-                dx="0"
-                dy="0"
-                stdDeviation={eye.glowEffect * 0.55}
-                floodColor={eye.eyeOutline}
-                floodOpacity="0.65"
-              />
-            </filter>
-          )}
-
-          <filter id={innerShadowId} x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="8" />
-          </filter>
         </defs>
 
         {renderSingleEye(

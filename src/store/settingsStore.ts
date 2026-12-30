@@ -45,8 +45,9 @@ function mergeSettings(raw: Partial<AppSettings> | null): AppSettings {
     handTracking: {
       ...DEFAULT_APP_SETTINGS.handTracking,
       ...(raw.handTracking ?? {}),
-      // Always start with camera disabled on fresh page load for privacy & permission hygiene
-      enabled: false,
+      // Always start with camera disabled on fresh page load; preserve mouse mode if selected
+      enabled: raw.handTracking?.mode === 'mouse',
+      mode: raw.handTracking?.mode === 'mouse' ? 'mouse' : 'off',
     },
     clock: { ...DEFAULT_APP_SETTINGS.clock, ...(raw.clock ?? {}) },
     background: { ...DEFAULT_APP_SETTINGS.background, ...(raw.background ?? {}) },
@@ -101,7 +102,8 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({
         ...settings,
         handTracking: {
           ...settings.handTracking,
-          enabled: false,
+          enabled: settings.handTracking.mode === 'mouse',
+          mode: settings.handTracking.mode === 'mouse' ? 'mouse' : 'off',
         },
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(toPersist));

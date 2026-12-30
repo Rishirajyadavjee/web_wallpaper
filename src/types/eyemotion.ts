@@ -105,8 +105,11 @@ export interface AnimationConfig {
   paused: boolean;
 }
 
+export type TrackingMode = 'off' | 'mouse' | 'hand' | 'face';
+
 export interface HandTrackingConfig {
   enabled: boolean;
+  mode: TrackingMode;
   sensitivity: number; // 0.5 - 3.0
   deadZone: number; // 0.0 - 0.18
   smoothing: number; // 0.08 - 0.6
@@ -178,6 +181,7 @@ export type TrackingStatus =
   | 'error';
 
 export interface HandTrackingState {
+  mode: TrackingMode;
   permission: CameraPermissionStatus;
   status: TrackingStatus;
   handDetected: boolean;

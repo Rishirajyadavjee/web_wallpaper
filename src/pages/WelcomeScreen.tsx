@@ -11,6 +11,7 @@ interface WelcomeScreenProps {
 }
 
 const IDLE_HAND: HandTrackingState = {
+  mode: 'off',
   permission: 'idle',
   status: 'off',
   handDetected: false,

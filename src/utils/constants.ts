@@ -90,6 +90,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   },
   handTracking: {
     enabled: false,
+    mode: 'off',
     sensitivity: 1.35,
     deadZone: 0.04,
     smoothing: 0.24,

@@ -7,6 +7,7 @@ import { AnimatedEyes } from '../AnimatedEyes/AnimatedEyes';
 import { ColorControl, SliderControl } from '../SettingsPanel/Controls';
 
 const IDLE_HAND_REF: HandTrackingState = {
+  mode: 'off',
   permission: 'idle',
   status: 'off',
   handDetected: false,

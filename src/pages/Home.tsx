@@ -4,9 +4,11 @@ import {
   Hand,
   Maximize2,
   Minimize2,
+  MousePointer2,
   Pause,
   Play,
   RotateCw,
+  ScanFace,
   Settings,
   Smile,
   X,
@@ -130,7 +132,19 @@ export const Home: React.FC = () => {
         );
       } else if (e.key === 'h' || e.key === 'H') {
         e.preventDefault();
-        updateHandTracking({ enabled: !settings.handTracking.enabled });
+        const nextMode = settings.handTracking.mode === 'hand' ? 'off' : 'hand';
+        updateHandTracking({
+          mode: nextMode,
+          enabled: nextMode !== 'off',
+        });
+      } else if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        const nextMode =
+          settings.handTracking.mode === 'mouse' ? 'off' : 'mouse';
+        updateHandTracking({
+          mode: nextMode,
+          enabled: nextMode !== 'off',
+        });
       }
     };
 
@@ -139,7 +153,7 @@ export const Home: React.FC = () => {
   }, [
     activeTab,
     settings.animation.paused,
-    settings.handTracking.enabled,
+    settings.handTracking.mode,
     toggleFullscreen,
     updateAnimation,
     updateHandTracking,
@@ -203,7 +217,7 @@ export const Home: React.FC = () => {
                   eye={settings.eye}
                   emotion={settings.emotion}
                   animation={settings.animation}
-                  handTrackingEnabled={settings.handTracking.enabled}
+                  handTrackingEnabled={settings.handTracking.mode !== 'off'}
                   handStateRef={handStateRef}
                   onAutoEmotionChange={setCurrentEmotion}
                   className="w-full h-full"
@@ -254,28 +268,33 @@ export const Home: React.FC = () => {
 
       {/* Minimal Floating Action Bar (Top-Right) */}
       <div className="fixed top-3.5 right-3.5 z-30 flex items-center gap-2 opacity-55 hover:opacity-100 focus-within:opacity-100 transition-opacity duration-300">
-        {/* Hand Tracking Quick Pill */}
+        {/* Tracking Quick Pill (cycles Off -> Mouse -> Hand -> Face or opens panel) */}
         <button
           type="button"
-          onClick={() =>
-            updateHandTracking({ enabled: !settings.handTracking.enabled })
-          }
+          onClick={() => {
+            setActiveTab('hand-tracking');
+            setSettingsOpen(true);
+          }}
           className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-medium backdrop-blur-md transition-all cursor-pointer ${
-            settings.handTracking.enabled
+            settings.handTracking.mode !== 'off'
               ? handUiState.handDetected
                 ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
                 : 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200'
               : 'bg-black/50 border-white/15 text-slate-300 hover:bg-white/10'
           }`}
-          title="Toggle Hand Tracking (H)"
+          title="Tracking Mode: Mouse / Hand / Face (H for Hand, M for Mouse)"
         >
-          <Hand className="w-4 h-4" />
-          <span className="hidden sm:inline">
-            {settings.handTracking.enabled
-              ? handUiState.handDetected
-                ? 'Tracking'
-                : 'Searching'
-              : 'Hand'}
+          {settings.handTracking.mode === 'mouse' ? (
+            <MousePointer2 className="w-4 h-4" />
+          ) : settings.handTracking.mode === 'face' ? (
+            <ScanFace className="w-4 h-4" />
+          ) : (
+            <Hand className="w-4 h-4" />
+          )}
+          <span className="hidden sm:inline capitalize">
+            {settings.handTracking.mode === 'off'
+              ? 'Track'
+              : settings.handTracking.mode}
           </span>
         </button>
 
